@@ -15,7 +15,7 @@ TEXT = {".html", ".htm", ".css", ".js", ".mjs", ".cjs", ".json", ".xml", ".txt",
 def publish(stage):
     subprocess.run(
         ["deno", "run", "-A", "https://host.retiehe.com/cli", "deploy",
-         "--site", SITE, "--outdir", stage.as_posix()],
+         "--site", SITE, "--outdir", os.path.relpath(stage)],
         check=True,
     )
 
