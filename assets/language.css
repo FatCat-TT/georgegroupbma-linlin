@@ -50,3 +50,9 @@ a.site-lang-compact:focus-visible {
     box-shadow: 0 2px 10px #0003;
   }
 }
+
+body p.partner-byline {
+  font: 600 clamp(13px, 1.1vw, 16px)/1.5 system-ui, sans-serif;
+  letter-spacing: .02em;
+  color: inherit;
+}
