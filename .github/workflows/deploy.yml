@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: retiehe-georgegroupbma-linlin
@@ -19,10 +20,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Restore last confirmed files
+        uses: actions/cache/restore@v4
+        with:
+          path: .retiehe-published
+          key: retiehe-site-main-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: retiehe-site-main-v1-
+      - name: Locate previous successful release if the cache is empty
+        if: ${{ hashFiles('.retiehe-published/404.html') == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+          echo "LAST_PUBLISHED_SHA=$previous" >> "$GITHUB_ENV"
       - name: Deploy checked-in pages and assets
         env:
           RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
         run: ./scripts/deploy.sh
+      - name: Save confirmed files for the next run
+        if: ${{ always() && hashFiles('.retiehe-published/404.html') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .retiehe-published
+          key: retiehe-site-main-v1-${{ github.run_id }}-${{ github.run_attempt }}
