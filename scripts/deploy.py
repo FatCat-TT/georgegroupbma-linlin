@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tempfile
 
-SITE = "georgegroupbma-linlin"
+SITE = "georgegroupbma-sales"
 BUDGET = 1_500_000
 MAX_STAGE_FILES = 1000
 STATE = Path(".retiehe-published")

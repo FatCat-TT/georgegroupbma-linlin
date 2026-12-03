@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: retiehe-georgegroupbma-linlin
+  group: retiehe-georgegroupbma-sales
   cancel-in-progress: false
 
 jobs:
@@ -28,16 +28,16 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .retiehe-published
-          key: retiehe-site-main-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: retiehe-site-main-v1-
+          key: retiehe-sales-main-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: retiehe-sales-main-v1-
       - name: Locate previous successful release if the cache is empty
         if: ${{ hashFiles('.retiehe-published/404.html') == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           previous=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
-          # The first confirmed release was deployed locally before Actions had a cache.
-          echo "LAST_PUBLISHED_SHA=${previous:-50bdb46bdd3cf8042193ce7d18393d43b02b7cd5}" >> "$GITHUB_ENV"
+          # Last confirmed production release before the hosting site was renamed.
+          echo "LAST_PUBLISHED_SHA=${previous:-710513d898a2be47175a341af7663f659bf3e2ee}" >> "$GITHUB_ENV"
       - name: Deploy checked-in pages and assets
         env:
           RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
@@ -47,4 +47,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .retiehe-published
-          key: retiehe-site-main-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: retiehe-sales-main-v1-${{ github.run_id }}-${{ github.run_attempt }}
