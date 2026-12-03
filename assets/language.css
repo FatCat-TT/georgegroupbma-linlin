@@ -104,8 +104,43 @@ body p.partner-byline {
   letter-spacing: .02em;
   color: inherit;
 }
+#tcb_landing_page p.partner-byline--light,
+#wrapper p.partner-byline--light {
+  color: #fff !important;
+}
+
 
 
 #thrive-footer .tcb-styled-list a:is([href^="tel:"], [href^="mailto:"]) {
   color: inherit !important;
+}
+
+p.partner-byline--center {
+  text-align: center;
+}
+
+body.single-post #wrapper #theme-top-section > .section-content {
+  padding-top: clamp(84px, 10vw, 150px) !important;
+}
+
+.ggc-product-card .ggc-category-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 12px;
+  margin-top: 6px;
+}
+.ggc-product-card .ggc-category-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: #fff !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.ggc-product-card:focus-visible,
+.ggc-product-card .ggc-category-links a:focus-visible {
+  outline: 2px solid #daa14c;
+  outline-offset: -2px;
 }
