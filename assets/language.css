@@ -99,24 +99,9 @@
 @media (max-width: 400px) {
   #thrive-header .language-globe { display: none; }
 }
-body p.partner-byline {
-  font: 600 clamp(13px, 1.1vw, 16px)/1.5 system-ui, sans-serif;
-  letter-spacing: .02em;
-  color: inherit;
-}
-#tcb_landing_page p.partner-byline--light,
-#wrapper p.partner-byline--light {
-  color: #fff !important;
-}
-
-
 
 #thrive-footer .tcb-styled-list a:is([href^="tel:"], [href^="mailto:"]) {
   color: inherit !important;
-}
-
-p.partner-byline--center {
-  text-align: center;
 }
 
 body.single-post #wrapper #theme-top-section > .section-content {
