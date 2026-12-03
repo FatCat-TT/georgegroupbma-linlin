@@ -104,3 +104,8 @@ body p.partner-byline {
   letter-spacing: .02em;
   color: inherit;
 }
+
+
+#thrive-footer .tcb-styled-list a:is([href^="tel:"], [href^="mailto:"]) {
+  color: inherit !important;
+}
