@@ -43,6 +43,12 @@
   content: ""; position: absolute; left: 0; top: 50%; height: 16px;
   border-left: 1px solid currentColor; opacity: .4; transform: translateY(-50%);
 }
+#thrive-header .language-picker {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
 #thrive-header .language-picker summary { list-style: none; padding: 0 2px; }
 #thrive-header .language-picker summary::-webkit-details-marker { display: none; }
 #thrive-header .language-globe {
@@ -64,19 +70,22 @@
   color: #26313a; background: #fff; border: 1px solid #dddeda; border-radius: 10px;
   box-shadow: 0 8px 24px #14212b26;
 }
-#thrive-header .language-options a {
+#thrive-header .language-options button {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; margin: 0; border: 0; background: transparent;
+  text-align: start; cursor: pointer;
   display: flex; align-items: center; justify-content: space-between;
   min-height: 38px; padding: 0 10px; border-radius: 6px;
   font: 500 14px/1.3 "Plus Jakarta Sans", system-ui, sans-serif;
   color: #26313a; text-decoration: none;
 }
-#thrive-header .language-options a[aria-current] { background: #f5f1e9; color: #664c21; font-weight: 650; }
-#thrive-header .language-options a[aria-current]::after {
+#thrive-header .language-options button[aria-pressed="true"] { background: #f5f1e9; color: #664c21; font-weight: 650; }
+#thrive-header .language-options button[aria-pressed="true"]::after {
   content: ""; width: 5px; height: 9px; border: solid currentColor;
   border-width: 0 1.5px 1.5px 0; transform: translate(-2px, -1px) rotate(45deg);
 }
-#thrive-header .language-options a:hover { background: #f1f3f3; }
-#thrive-header .header-tools :is(summary, a):focus-visible {
+#thrive-header .language-options button:hover { background: #f1f3f3; }
+#thrive-header .header-tools :is(summary, button, a):focus-visible {
   outline: 2px solid #cb9850; outline-offset: 2px;
 }
 @media (min-width: 1024px) and (max-width: 1600px) {
@@ -94,7 +103,7 @@
   #thrive-header .header-contact { justify-content: center; width: 36px; height: 44px; }
   #thrive-header .language-picker { margin-left: 1px; padding-left: 9px; }
   #thrive-header .language-picker summary { height: 44px; }
-  #thrive-header .language-options a { min-height: 44px; }
+  #thrive-header .language-options button { min-height: 44px; }
 }
 @media (max-width: 400px) {
   #thrive-header .language-globe { display: none; }

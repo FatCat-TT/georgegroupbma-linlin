@@ -62,19 +62,11 @@
   function updateLink(link) {
     const raw = link.getAttribute('href');
     if (!raw || raw.startsWith('#')) return;
-    if (link.closest('.language-options')) {
-      const selected = link.hreflang === 'zh-CN' ? 'zh' : 'en';
-      if (selected === language) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-      const target = setLanguageParam(new URL(location.href), selected);
-      if (raw !== target) link.setAttribute('href', target);
-    } else {
-      let url;
-      try { url = new URL(raw, location.href); } catch { return; }
-      if (url.origin !== location.origin || !/\/(?:index(?:\.zh)?\.html)?$/.test(url.pathname)) return;
-      const target = setLanguageParam(url, language);
-      if (raw !== target) link.setAttribute('href', target);
-    }
+    let url;
+    try { url = new URL(raw, location.href); } catch { return; }
+    if (url.origin !== location.origin || !/\/(?:index(?:\.zh)?\.html)?$/.test(url.pathname)) return;
+    const target = setLanguageParam(url, language);
+    if (raw !== target) link.setAttribute('href', target);
   }
 
   function localizeElement(element, copied) {
@@ -87,6 +79,9 @@
       if (value !== current) element.setAttribute(field, value);
     }
     if (element.matches('a[href]')) updateLink(element);
+    if (element.matches('.language-options button[data-site-language]')) {
+      element.setAttribute('aria-pressed', String(element.dataset.siteLanguage === language));
+    }
     if (element.matches('.language-picker summary span[lang]')) {
       element.lang = language === 'zh' ? 'zh-CN' : 'en';
     }
@@ -145,9 +140,9 @@
 
   // Handle this control before the theme can defer or replay the first tap.
   window.addEventListener('click', event => {
-    if (!(event.target instanceof Element) || event.button !== 0 ||
+    if (!(event.target instanceof Element) || event.button > 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const control = event.target.closest('.language-picker summary, .language-options a');
+    const control = event.target.closest('.language-picker summary, .language-options button[data-site-language]');
     if (!control) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -156,7 +151,7 @@
       picker.open = !picker.open;
       return;
     }
-    const selected = control.hreflang === 'zh-CN' ? 'zh' : 'en';
+    const selected = control.dataset.siteLanguage;
     render(selected);
     try { history.replaceState(history.state, '', setLanguageParam(new URL(location.href), selected)); }
     catch { /* Embedded browsers may restrict history updates. */ }
@@ -173,9 +168,12 @@
     const picker = event.target.closest('.language-picker[open]');
     if (event.key === 'Escape' && picker) closePicker(picker);
   });
-  document.addEventListener('focusout', event => {
-    const picker = event.target.closest('.language-picker[open]');
-    if (picker && !picker.contains(event.relatedTarget)) picker.open = false;
+  // On touch devices a button tap can blur the summary with no relatedTarget.
+  // Close only when focus actually moves outside the disclosure.
+  document.addEventListener('focusin', event => {
+    for (const picker of document.querySelectorAll('.language-picker[open]')) {
+      if (!picker.contains(event.target)) picker.open = false;
+    }
   });
 
   window.addEventListener('popstate', () => render(preferredLanguage()));
