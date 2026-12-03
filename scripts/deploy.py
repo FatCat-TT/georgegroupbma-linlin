@@ -26,14 +26,26 @@ def write_file(source, dest):
     shutil.copyfile(source, dest)
 
 
-def send_batch(stage, names):
+def page_payload(name, runtime):
+    content = name.read_bytes()
+    if name.name == "index.html":
+        marker = b'<script id="site-language-runtime" src="/assets/language.js"></script>'
+        if content.count(marker) != 1 or b"</script" in runtime.lower():
+            raise ValueError(f"Invalid inline language entry point: {name}")
+        content = content.replace(marker, b'<script id="site-language-runtime">' + runtime + b"</script>")
+    return content
+
+
+def send_batch(stage, names, changes):
     for name in names:
-        write_file(name, stage / name)
+        destination = stage / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(changes[name])
     print(f"Publishing a batch of {len(names)} changed files", flush=True)
     publish(stage)
     # Only a confirmed release may become the baseline for the next attempt.
     for name in names:
-        write_file(name, STATE / name)
+        write_file(stage / name, STATE / name)
 
 
 def publish_site(stage):
@@ -55,10 +67,14 @@ def publish_site(stage):
             write_file(Path("404.html"), STATE / "404.html")
     shutil.copytree(STATE, stage, dirs_exist_ok=True)
     binaries, texts = [], []
+    changes = {}
+    runtime = Path("assets/language.js").read_bytes()
     # On a new site the entry pages go online after resources and subpages.
     for name in sorted(wanted, key=lambda p: (p.name.startswith("index") and p.parent == Path("."), str(p))):
-        if (STATE / name).is_file() and (STATE / name).read_bytes() == name.read_bytes():
+        content = page_payload(name, runtime)
+        if (STATE / name).is_file() and (STATE / name).read_bytes() == content:
             continue
+        changes[name] = content
         if ".min." in name.name or name.suffix.lower() not in TEXT:
             binaries.append(name)
         else:
@@ -80,18 +96,18 @@ def publish_site(stage):
         for name in obsolete_assets:
             (STATE / name).unlink()
     if binaries:
-        send_batch(stage, binaries)
+        send_batch(stage, binaries, changes)
     batch, used = [], 0
     for name in texts:
-        cost = len(json.dumps({"operation":"write","path":str(name),"content":name.read_text()},
+        cost = len(json.dumps({"operation":"write","path":str(name),"content":changes[name].decode("utf-8")},
                               ensure_ascii=False).encode()) + 1
         if batch and used + cost > BUDGET:
-            send_batch(stage, batch)
+            send_batch(stage, batch, changes)
             batch, used = [], 0
         batch.append(name)
         used += cost
     if batch:
-        send_batch(stage, batch)
+        send_batch(stage, batch, changes)
     stale = {p.relative_to(stage) for p in stage.rglob("*") if p.is_file()} - wanted
     for name in stale:
         (stage / name).unlink()

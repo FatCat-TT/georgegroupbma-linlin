@@ -5,8 +5,8 @@
   const { text, attributes, structuredData } = JSON.parse(catalog.textContent);
   const normalize = value => value.trim().replace(/\s+/gu, ' ');
   const originals = new WeakMap();
-  const seo = document.querySelector('script[type="application/ld+json"]');
-  const englishSchema = seo?.textContent;
+  let englishSchema;
+  const has = (dictionary, key) => Object.prototype.hasOwnProperty.call(dictionary, key);
   const localizedMeta = new Set([
     'description', 'og:title', 'og:description', 'og:site_name', 'og:locale',
     'og:image:alt', 'twitter:title', 'twitter:description'
@@ -37,13 +37,13 @@
     const saved = originals.get(owner)?.get(field);
     // A gallery, menu or other widget may replace the source text after page load.
     let original = saved && current === saved.translated ? saved.original : current;
-    if (!saved && copied && language === 'zh' && !Object.hasOwn(dictionary, normalize(current))) {
+    if (!saved && copied && language === 'zh' && !has(dictionary, normalize(current))) {
       // A carousel can clone markup that has already been translated.
       const source = sourceByTranslation.get(dictionary).get(normalize(current));
       if (source) original = current.replace(/\S(?:[\s\S]*\S)?/u, () => source);
     }
     const key = normalize(original);
-    const translation = override ?? (Object.hasOwn(dictionary, key) ? dictionary[key] : undefined);
+    const translation = override ?? (has(dictionary, key) ? dictionary[key] : undefined);
     if (translation === undefined) return original;
     const translated = original.replace(/\S(?:[\s\S]*\S)?/u, () => translation);
     if (!originals.has(owner)) originals.set(owner, new Map());
@@ -62,9 +62,6 @@
   function updateLink(link) {
     const raw = link.getAttribute('href');
     if (!raw || raw.startsWith('#')) return;
-    const url = new URL(raw, location.href);
-    if (url.origin !== location.origin || !/\/(?:index(?:\.zh)?\.html)?$/.test(url.pathname)) return;
-
     if (link.closest('.language-options')) {
       const selected = link.hreflang === 'zh-CN' ? 'zh' : 'en';
       if (selected === language) link.setAttribute('aria-current', 'page');
@@ -72,6 +69,9 @@
       const target = setLanguageParam(new URL(location.href), selected);
       if (raw !== target) link.setAttribute('href', target);
     } else {
+      let url;
+      try { url = new URL(raw, location.href); } catch { return; }
+      if (url.origin !== location.origin || !/\/(?:index(?:\.zh)?\.html)?$/.test(url.pathname)) return;
       const target = setLanguageParam(url, language);
       if (raw !== target) link.setAttribute('href', target);
     }
@@ -127,7 +127,9 @@
     language = value;
     document.documentElement.lang = value === 'zh' ? 'zh-CN' : 'en-US';
     localizeTree(document.documentElement);
-    if (seo && structuredData) {
+    const seo = document.querySelector('script[type="application/ld+json"]');
+    if (seo && seo.textContent.trim() && structuredData) {
+      if (englishSchema === undefined) englishSchema = seo.textContent;
       seo.textContent = value === 'zh' ? JSON.stringify(structuredData) : englishSchema;
     }
     observer.observe(document.documentElement, {
@@ -141,17 +143,28 @@
     picker.querySelector('summary').focus({ preventScroll: true });
   }
 
-  document.addEventListener('click', event => {
-    const option = event.target.closest('.language-options a');
-    if (option && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault();
-      const selected = option.hreflang === 'zh-CN' ? 'zh' : 'en';
-      history.replaceState(history.state, '', setLanguageParam(new URL(location.href), selected));
-      try { localStorage.setItem(storageKey, selected); } catch { /* Storage is optional. */ }
-      render(selected);
-      closePicker(option.closest('details'));
+  // Handle this control before the theme can defer or replay the first tap.
+  window.addEventListener('click', event => {
+    if (!(event.target instanceof Element) || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const control = event.target.closest('.language-picker summary, .language-options a');
+    if (!control) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const picker = control.closest('details');
+    if (control.tagName === 'SUMMARY') {
+      picker.open = !picker.open;
       return;
     }
+    const selected = control.hreflang === 'zh-CN' ? 'zh' : 'en';
+    render(selected);
+    try { history.replaceState(history.state, '', setLanguageParam(new URL(location.href), selected)); }
+    catch { /* Embedded browsers may restrict history updates. */ }
+    try { localStorage.setItem(storageKey, selected); } catch { /* Storage is optional. */ }
+    closePicker(picker);
+  }, true);
+
+  document.addEventListener('click', event => {
     for (const picker of document.querySelectorAll('.language-picker[open]')) {
       if (!picker.contains(event.target)) picker.open = false;
     }
@@ -167,4 +180,8 @@
 
   window.addEventListener('popstate', () => render(preferredLanguage()));
   render(preferredLanguage());
+  // The observer also translates body content as it is parsed, before slow embeds finish.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => render(language), { once: true });
+  }
 })();
