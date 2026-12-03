@@ -1,56 +1,104 @@
-a.site-lang-menu,
-a.site-lang-compact {
-  box-sizing: border-box;
+/* Each header state has the same contact and language controls. */
+#thrive-header .tcb-flex-row:has(> .partner-tools-col) {
+  display: grid !important;
+  grid-template-columns: minmax(130px, .78fr) minmax(0, 2.45fr) auto;
   align-items: center;
-  justify-content: center;
-  width: max-content;
-  padding: 4px 13px;
-  border: 1px solid #ad8a50;
-  border-radius: 24px;
-  background: #202a32;
-  color: #fff;
-  font: 600 14px/1.4 system-ui, sans-serif;
-  text-decoration: none;
+}
+#thrive-header .tcb-flex-row:has(> .partner-tools-col) > .tcb-flex-col {
+  max-width: none !important;
+  min-width: 0;
+  width: auto;
+}
+#thrive-header .header-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  color: white;
+  font: 600 14px/1.25 "Plus Jakarta Sans", system-ui, sans-serif;
   white-space: nowrap;
 }
-
-a.site-lang-menu {
-  display: flex;
-  margin: 4px auto 0;
+#thrive-header .header-tools--ink { color: #30373e; }
+#thrive-header .header-contact,
+#thrive-header .language-picker summary {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  box-sizing: border-box;
+  gap: 7px;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
-
-a.site-lang-compact {
-  display: none;
+#thrive-header .header-contact svg { width: 17px; height: 17px; fill: currentColor; }
+#thrive-header .contact-number { font-variant-numeric: tabular-nums; font-weight: 500; }
+#thrive-header .header-contact:hover .contact-number { text-decoration: underline; text-underline-offset: 4px; }
+#thrive-header .language-picker {
+  position: relative;
+  margin: 0 0 0 14px;
+  padding-left: 14px;
 }
-
-a.site-lang-menu:hover,
-a.site-lang-compact:hover {
-  background: #35434f;
-  color: #fff;
+#thrive-header .language-picker::before {
+  content: ""; position: absolute; left: 0; top: 50%; height: 16px;
+  border-left: 1px solid currentColor; opacity: .4; transform: translateY(-50%);
 }
-
-a.site-lang-menu:focus-visible,
-a.site-lang-compact:focus-visible {
-  outline: 3px solid #daa14c;
-  outline-offset: 2px;
+#thrive-header .language-picker summary { list-style: none; padding: 0 2px; }
+#thrive-header .language-picker summary::-webkit-details-marker { display: none; }
+#thrive-header .language-globe {
+  display: inline-block; box-sizing: border-box; position: relative;
+  width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 50%;
 }
-
+#thrive-header .language-globe::before,
+#thrive-header .language-globe::after { content: ""; position: absolute; }
+#thrive-header .language-globe::before { inset: -1px 3px; border: 1px solid currentColor; border-radius: 50%; }
+#thrive-header .language-globe::after { left: 0; right: 0; top: 50%; border-top: 1px solid currentColor; }
+#thrive-header .language-caret {
+  width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg); margin-left: 1px;
+}
+#thrive-header .language-picker[open] .language-caret { transform: translateY(2px) rotate(225deg); }
+#thrive-header .language-options {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 100;
+  width: 158px; box-sizing: border-box; padding: 5px;
+  color: #26313a; background: #fff; border: 1px solid #dddeda; border-radius: 10px;
+  box-shadow: 0 8px 24px #14212b26;
+}
+#thrive-header .language-options a {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 38px; padding: 0 10px; border-radius: 6px;
+  font: 500 14px/1.3 "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #26313a; text-decoration: none;
+}
+#thrive-header .language-options a[aria-current] { background: #f5f1e9; color: #664c21; font-weight: 650; }
+#thrive-header .language-options a[aria-current]::after {
+  content: ""; width: 5px; height: 9px; border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0; transform: translate(-2px, -1px) rotate(45deg);
+}
+#thrive-header .language-options a:hover { background: #f1f3f3; }
+#thrive-header .header-tools :is(summary, a):focus-visible {
+  outline: 2px solid #cb9850; outline-offset: 2px;
+}
+@media (min-width: 1024px) and (max-width: 1600px) {
+  #thrive-header .symbol-section-in .thrv_widget_menu .tve_w_menu > li.menu-item {
+    margin-inline: clamp(1px, calc(2.5vw - 26px), 12px) !important;
+    padding-inline: clamp(1px, calc(1.5vw - 15px), 6px) !important;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1420px) {
+  #thrive-header .contact-name { display: none; }
+}
 @media (max-width: 1023px) {
-  a.site-lang-menu {
-    display: none;
-  }
-
-  a.site-lang-compact {
-    display: inline-flex;
-    position: fixed;
-    left: max(12px, env(safe-area-inset-left));
-    bottom: max(16px, env(safe-area-inset-bottom));
-    z-index: 9000;
-    min-height: 44px;
-    box-shadow: 0 2px 10px #0003;
-  }
+  #thrive-header .tcb-flex-row:has(> .partner-tools-col) { grid-template-columns: minmax(96px, 1fr) auto auto; }
+  #thrive-header .contact-name, #thrive-header .contact-number { display: none; }
+  #thrive-header .header-contact { justify-content: center; width: 36px; height: 44px; }
+  #thrive-header .language-picker { margin-left: 1px; padding-left: 9px; }
+  #thrive-header .language-picker summary { height: 44px; }
+  #thrive-header .language-options a { min-height: 44px; }
 }
-
+@media (max-width: 400px) {
+  #thrive-header .language-globe { display: none; }
+}
 body p.partner-byline {
   font: 600 clamp(13px, 1.1vw, 16px)/1.5 system-ui, sans-serif;
   letter-spacing: .02em;
