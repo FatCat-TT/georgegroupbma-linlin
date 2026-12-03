@@ -1,0 +1,31 @@
+.showroom-hero {
+  position: relative;
+  isolation: isolate;
+}
+.showroom-hero-media {
+  pointer-events: none;
+  overflow: hidden;
+}
+.showroom-hero-media video,
+.showroom-hero-media::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.showroom-hero-media video {
+  object-fit: cover;
+  opacity: 0;
+}
+.showroom-hero-media video.is-playing {
+  opacity: 1;
+}
+.showroom-hero-media::after {
+  content: "";
+  background: linear-gradient(90deg, rgb(9 19 26 / 78%), rgb(9 19 26 / 32%));
+}
+@media (max-width: 1023px) {
+  .showroom-hero-media::after {
+    background: linear-gradient(180deg, rgb(9 19 26 / 49%), rgb(9 19 26 / 77%));
+  }
+}
