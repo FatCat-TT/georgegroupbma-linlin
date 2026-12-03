@@ -1,4 +1,5 @@
 """Send incremental, size-bounded releases through Retiehe's official CLI."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import tempfile
 
 SITE = "georgegroupbma-linlin"
 BUDGET = 1_500_000
+MAX_STAGE_FILES = 1000
 STATE = Path(".retiehe-published")
 TEXT = {".html", ".htm", ".css", ".js", ".mjs", ".cjs", ".json", ".xml", ".txt", ".md", ".webmanifest"}
 
@@ -63,8 +65,28 @@ def publish_site(stage):
         else:
             texts.append(name)
     # Binary assets are sent individually by the CLI; it already compares server hashes.
+    if len(wanted) > MAX_STAGE_FILES:
+        raise RuntimeError("Site exceeds the Retiehe CLI file count limit")
+    # During a large directory migration, retire identical old copies after their
+    # replacements are uploaded. Otherwise the temporary tree can exceed the CLI cap.
+    previous_files = {p.relative_to(stage) for p in stage.rglob("*") if p.is_file()}
+    excess = len(previous_files | wanted) - MAX_STAGE_FILES
+    retired = []
+    if excess > 0:
+        replacement_hashes = {hashlib.sha256(p.read_bytes()).digest() for p in binaries}
+        for old in sorted(previous_files - wanted):
+            if hashlib.sha256((stage / old).read_bytes()).digest() in replacement_hashes:
+                retired.append(old)
+            if len(retired) == excess:
+                break
+        if len(retired) != excess:
+            raise RuntimeError("Not enough superseded duplicate files for a safe staged migration")
+        for old in retired:
+            (stage / old).unlink()
     if binaries:
         send_batch(stage, binaries)
+        for old in retired:
+            (STATE / old).unlink()
     batch, used = [], 0
     for name in texts:
         cost = len(json.dumps({"operation":"write","path":str(name),"content":name.read_text()},
